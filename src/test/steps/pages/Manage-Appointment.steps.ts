@@ -127,7 +127,7 @@ Then("I can see the new note on the appointment", async ({ ctx }) => {
   await managePage.assertOnPage();
   expect(await managePage.getNoteCount()).toBe(ctx.manage.noteCount + 1);
 
-  let noteText = ctx.manage.note;
+  let noteText: string | undefined = ctx.manage.note;
   if (
     noteText === undefined &&
     Array.isArray(ctx.appointments) &&
