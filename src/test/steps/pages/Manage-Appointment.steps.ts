@@ -126,8 +126,18 @@ Then("I can see the new note on the appointment", async ({ ctx }) => {
   const managePage = new ManageAppointmentsPage(page);
   await managePage.assertOnPage();
   expect(await managePage.getNoteCount()).toBe(ctx.manage.noteCount + 1);
+
+  const noteText: string | undefined =
+    Array.isArray(ctx.appointments) && ctx.appointments.length > 0
+      ? ctx.appointments[ctx.appointments.length - 1].note
+      : ctx.manage.note;
+  expect(
+    noteText,
+    "Expected note on ctx.manage or the latest arranged appointment",
+  ).toBeDefined();
+
   await expect((await managePage.getAppointmentNotes()).first()).toContainText(
-    ctx.manage.note.substring(0, 100), //just check the start of the note as it can be truncated on the UI
+    noteText!.substring(0, 100), //just check the start of the note as it can be truncated on the UI
   );
 });
 
