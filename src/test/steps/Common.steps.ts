@@ -88,6 +88,30 @@ Given(
   },
 );
 
+Given(
+  "A new offender has been created or existing made available with Community case",
+  async ({ ctx }) => {
+    const [person, crn, created] = await loginDeliusAndCreateOffender(
+      ctx.base.page,
+      "Wales",
+      testUser,
+      data.teams.allocationsTestTeam,
+    );
+    if (created) {
+      console.log("Using new case:", crn); // Log the CRN for debugging
+      await createCommunityEvent(ctx.base.page, {
+        crn,
+        allocation: { team: data.teams.approvedPremisesTestTeam },
+      });
+    } else {
+      console.log("Using existing case:", crn); // Log the CRN for debugging
+    }
+    ctx.case.crn = crn;
+    ctx.case.person = person;
+    ctx.case.created = created;
+  },
+);
+
 Given("A new dual offender has been created in Ndelius", async ({ ctx }) => {
   const [person, crn] = await loginDeliusAndCreateOffender(
     ctx.base.page,
