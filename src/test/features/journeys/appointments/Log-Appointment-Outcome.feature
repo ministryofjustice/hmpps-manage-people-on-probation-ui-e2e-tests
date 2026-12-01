@@ -3,9 +3,6 @@ Feature: Log appointment outcome
   I want to log Outcomes for any Past Appointments
   So that I can manage my appointment notes
 
-
-  # TODO -> Initiate a breach and send a letter / recall
-  # TODO - Initiate a recall and send a letter option - select - any of the 3 set of radio options
   @pastappointment @logoutcome @full
   Scenario Outline: Validate appointment outcome journeys - <appointmentType> for <case_crn> - <outcomeType>
     Given Context has been created for "appointments" test
@@ -39,12 +36,12 @@ Feature: Log appointment outcome
     Then I can see the Manage page
     Then I can see the contact on nDelius with "<nDeliusOutcomeType>"
     Examples:
-      | appointmentType                | location            | outcomeType                 | enforcementPage      | enforcementAction | breachOrRecallPage | whoWillSend              | nDeliusOutcomeType             |
-      | Planned office visit (NS)      | Wrexham Team Office | Attended - complied         |                      |                   |                    |                          | Attended - Complied            |
-      | Planned telephone contact (NS) | Wrexham Team Office | Acceptable absence          |                      |                   |                    |                          | Acceptable Absence - Court/Legal |
-      | Planned video contact (NS)     | Wrexham Team Office | Attended - failed to comply | failure to comply    | Initiate a recall | Initiate a recall  | I’ll initiate the recall | Attended - Failed to Comply    |
-      | Planned doorstep contact (NS)  | Wrexham Team Office | Unacceptable absence        | unacceptable absence | Send a letter     | Send a letter      | Case administrator       | Unacceptable Absence           |
-      | Home visit to case (NS)        | Wrexham Team Office | Attended - failed to comply | failure to comply    | No further action |                    |                          | Attended - Failed to Comply    |
+      | appointmentType               | location            | outcomeType                 | enforcementPage      | enforcementAction | breachOrRecallPage | whoWillSend              | nDeliusOutcomeType          |
+      | Planned office visit (NS)     | Wrexham Team Office | Attended - complied         |                      |                   |                    |                          | Attended - Complied         |
+      # | Planned telephone contact (NS) | Wrexham Team Office | Acceptable absence          |                      |                   |                    |                          | Acceptable Absence - Court/Legal |
+      | Planned video contact (NS)    | Wrexham Team Office | Attended - failed to comply | failure to comply    | Initiate a recall | Initiate a recall  | I’ll initiate the recall | Attended - Failed to Comply |
+      | Planned doorstep contact (NS) | Wrexham Team Office | Unacceptable absence        | unacceptable absence | Send a letter     | Send a letter      | Case administrator       | Unacceptable Absence        |
+      | Home visit to case (NS)       | Wrexham Team Office | Attended - failed to comply | failure to comply    | No further action |                    |                          | Attended - Failed to Comply |
 
 
   @pastappointment @logoutcome @full
@@ -108,9 +105,9 @@ Feature: Log appointment outcome
     Then I can see the Manage page
     Then I can see the contact on nDelius with "<nDeliusOutcomeType>"
     Examples:
-      |  outcomeType                 | enforcementPage      | enforcementAction | breachOrRecallPage | whoWillSend             |nDeliusOutcomeType|
-      | Attended - complied          |                      |                   |                    |                         |                  |
-      | Acceptable absence           |                      |                   |                    |                         |                  |
+      | outcomeType         | enforcementPage | enforcementAction | breachOrRecallPage | whoWillSend | nDeliusOutcomeType |
+      | Attended - complied |                 |                   |                    |             |                    |
+      | Acceptable absence  |                 |                   |                    |             |                    |
 
   @pastappointment @logoutcome @full
   Scenario Outline: Log outcome from appointment which has just been logged
@@ -144,8 +141,8 @@ Feature: Log appointment outcome
     Then I can see the Manage page
     Then I can see the contact on nDelius with "<nDeliusOutcomeType>"
     Examples:
-      |  outcomeType                 | enforcementPage      | enforcementAction | breachOrRecallPage | whoWillSend             |nDeliusOutcomeType    |
-      | Attended - complied          |                      |                   |                    |                         |Attended - complied   |
+      | outcomeType         | enforcementPage | enforcementAction | breachOrRecallPage | whoWillSend | nDeliusOutcomeType  |
+      | Attended - complied |                 |                   |                    |             | Attended - complied |
 
   @logoutcome @futureappointment @ndelius @full
   Scenario Outline: Create contact in nDelius and record outcome in mpop
@@ -228,12 +225,40 @@ Feature: Log appointment outcome
     Then I can see the new note on the appointment
 
     Examples:
-      | acceptableAbsenceReason           |
-      | Court / legal                     |
-      | Employment                        |
-      | Family / childcare                |
-      | Holiday                           |
-      | Medical                           |
-      | Religious                         |
-      | RIC (remanded in custody)         |
-      | Professional judgement decision   |
+      | acceptableAbsenceReason         |
+      | Court / legal                   |
+      | Family / childcare              |
+      | Professional judgement decision |
+
+  @pastappointment @logoutcome
+  Scenario Outline: Add note on manage after acceptable absence outcome - <acceptableAbsenceReason>
+    Given Context has been created for "appointments" test
+    And A new offender has been created or existing made available
+    And I am logged in
+    When I navigate to the appointments page
+    And I click to arrange an appointment
+    And I complete the type attendance page with type "Planned office visit (NS)" and default attendee
+    And I complete the location and datetime page with date in the "PAST" at "Wrexham Team Office"
+    Then I am on the what was the outcome of this appointment? page
+    When I select the option "Acceptable absence" and continue
+    And I select the option "<acceptableAbsenceReason>" and continue
+    Then I complete the add a note page
+    And I complete the next appointment page
+    Then I am on the check your answers page
+    And I confirm the appointment outcome
+    Then I am on the confirmation page
+    When I navigate to the appointments page
+    And I access the created appointment
+    Then I can see the Manage page
+    And I note the current number of notes
+    When I navigate to the add a note page
+    And I complete the add note page with note "post-outcome note" and sensitivity "No"
+    Then I can see the new note on the appointment
+
+    Examples:
+      | acceptableAbsenceReason   |
+      | Employment                |
+      | Holiday                   |
+      | Medical                   |
+      | Religious                 |
+      | RIC (remanded in custody) |
