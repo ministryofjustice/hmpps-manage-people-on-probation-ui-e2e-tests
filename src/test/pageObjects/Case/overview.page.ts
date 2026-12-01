@@ -17,6 +17,7 @@ import RiskPage from "./risk.page";
 import CaseSentencePage from "./sentence.page";
 import ActivityLogPage from "./activity-log.page";
 import EligibilityPage from "./Contacts/Checkins/SetUp/eligibility-check.page";
+import SupervisionPackagePage from "../supervision-package.page";
 
 dotenv.config({ path: ".env" });
 const MPOP_URL = process.env.MANAGE_PEOPLE_ON_PROBATION_URL;
@@ -43,7 +44,9 @@ export default class OverviewPage extends CasePage {
   }
 
   async checkAppointmentsSection() {
-    await this.getQA("scheduleCard").isVisible();
+    await new SupervisionPackagePage(
+      this.page,
+    ).checkSupervisionPackageDisplayed();
   }
   async checkOnlineCheckInsSection() {
     await this.getQA("checkinCard").isVisible();
@@ -62,20 +65,12 @@ export default class OverviewPage extends CasePage {
       await this.getQA(`sentence${ids[i]}Card`).isVisible();
     }
   }
-  async checkSections() {
-    await this.checkAppointmentsSection();
-    await this.checkOnlineCheckInsSection();
-    await this.checkPersonalDetailsSection();
-    await this.checkRiskSection();
-    await this.checkActivityAndComplianceSection();
-  }
 
   async checkAppointmentsLink() {
-    await this.checkLink(
-      "scheduleCard",
-      "View appointments",
-      new AppointmentsPage(this.page),
-    );
+    await new SupervisionPackagePage(this.page).selectViewAllAppointments();
+    const appointmentsPage = new AppointmentsPage(this.page);
+    await appointmentsPage.assertOnPage();
+    await appointmentsPage.useBreadcrumbs(1);
   }
   async checkOnlineCheckInsLink(back: boolean = true) {
     const setup = await this.checkOnlineCheckInsSetup();
@@ -181,5 +176,20 @@ export default class OverviewPage extends CasePage {
       await this.getSummaryRowByKey("Contact preferences"),
       getUserFriendlyString(Preference[details.preference]),
     );
+  }
+
+  async checkSupervisionPackageSection() {
+    const superVisionPage = new SupervisionPackagePage(this.page);
+    await superVisionPage.checkSupervisionPackage();
+    expect(await superVisionPage.getTier()).toMatch(/\bTier\s+\S+/i);
+  }
+
+  async checkSections() {
+    await this.checkAppointmentsSection();
+    await this.checkOnlineCheckInsSection();
+    await this.checkPersonalDetailsSection();
+    await this.checkRiskSection();
+    await this.checkActivityAndComplianceSection();
+    await this.checkSupervisionPackageSection();
   }
 }

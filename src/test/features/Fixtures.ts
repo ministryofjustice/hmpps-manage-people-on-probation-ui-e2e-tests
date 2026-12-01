@@ -23,6 +23,7 @@ export interface Ctx {
   details: Details;
   addressTypes: AddressType[];
   documents: Documents;
+  previousAppointmentCounts?: AppointmentCounts;
 }
 export interface Documents {
   count: number;
@@ -36,14 +37,14 @@ export interface AddressType {
   description: string;
 }
 export interface CheckIns {
-  setup: MpopSetupCheckin;
-  changes: MpopSetupChanges;
-  expiredCrn: string;
+  setup?: MpopSetupCheckin;
+  changes?: MpopSetupChanges;
+  expiredCrn?: string;
   restart?: MpopSetupRestart;
 }
 export interface Contact {
   uuid?: string;
-  contactId: string;
+  contactId?: string;
 }
 export interface Cases {
   count: number;
@@ -100,6 +101,12 @@ export interface AddressDetails {
   startDate?: string;
   note?: string;
 }
+export interface AppointmentCounts {
+  required: number;
+  used: number;
+  remaining: number;
+  upcoming: number;
+}
 
 export const test = base;
 
@@ -111,15 +118,16 @@ export const testContext = base.extend<
     ctxMap[testInfo.file] = ctxMap[testInfo.file] || {
       checkIns: {},
       contact: {},
-      contacts: {},
-      base: {},
-      case: {},
-      cases: {},
-      alerts: {},
-      manage: {},
+      contacts: {} as Contacts,
+      base: {} as Base,
+      case: {} as CaseType,
+      cases: {} as Cases,
+      alerts: {} as Alerts,
+      manage: {} as Manage,
       appointments: [],
       details: {},
-      documents: {},
+      addressTypes: [],
+      documents: {} as Documents,
     };
     await use(ctxMap[testInfo.file]);
   },

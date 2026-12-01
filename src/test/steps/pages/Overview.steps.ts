@@ -2,6 +2,9 @@ import { createBdd } from "playwright-bdd";
 import { testContext } from "../../features/Fixtures";
 import OverviewPage from "../../pageObjects/Case/overview.page";
 import TierPage from "../../pageObjects/Case/tier.page";
+import SupervisionPackagePage from "../../pageObjects/supervision-package.page";
+import { expect } from "@playwright/test";
+import { MpopArrangeAppointment } from "../../util/ArrangeAppointment";
 
 const { Then } = createBdd(testContext);
 const { When } = createBdd(testContext);
@@ -81,3 +84,51 @@ Then(
     await overviewPage.assertGPSDataLink(expectedText);
   },
 );
+
+When("I navigate to overview page", async ({ ctx }) => {
+  const page = ctx.base.page;
+  const crn = ctx.case.crn;
+  const overviewPage: OverviewPage = new OverviewPage(page, crn);
+  await overviewPage.navigateTo();
+  await overviewPage.assertOnPage();
+});
+
+Then("the overview page appointment counts are displayed", async ({ ctx }) => {
+  const superVisionPackage = new SupervisionPackagePage(ctx.base.page);
+  await superVisionPackage.checkAppointmentCounts();
+  await superVisionPackage.checkAppointmentsUsed();
+  ctx.previousAppointmentCounts =
+    await superVisionPackage.getAppointmentCounts();
+});
+
+Then(
+  "the used appointment total matches maximum or required appointments",
+  async ({ ctx }) => {
+    const supervisionPage = new SupervisionPackagePage(ctx.base.page);
+    await supervisionPage.checkAppointmentTotal();
+    ctx.previousAppointmentCounts =
+      await supervisionPage.getAppointmentCounts();
+  },
+);
+
+Then(
+  "the upcoming appointment count increases while used and remaining stay the same",
+  async ({ ctx }) => {
+    const supervisionPage = new SupervisionPackagePage(ctx.base.page);
+
+    expect(
+      ctx.previousAppointmentCounts,
+      "Previous appointment counts were not captured",
+    ).toBeDefined();
+
+    await supervisionPage.checkUpdatedAppointmentCounts(
+      ctx.previousAppointmentCounts!,
+    );
+  },
+);
+
+When("I click to arrange an appointment on overview page", async ({ ctx }) => {
+  const superVisionPackage = new SupervisionPackagePage(ctx.base.page);
+  await superVisionPackage.selectArrangeAppointment();
+  ctx.appointments.push({} as MpopArrangeAppointment);
+});
