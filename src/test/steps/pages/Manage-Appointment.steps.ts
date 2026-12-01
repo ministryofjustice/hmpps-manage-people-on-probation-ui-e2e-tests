@@ -127,14 +127,10 @@ Then("I can see the new note on the appointment", async ({ ctx }) => {
   await managePage.assertOnPage();
   expect(await managePage.getNoteCount()).toBe(ctx.manage.noteCount + 1);
 
-  let noteText: string | undefined = ctx.manage.note;
-  if (
-    noteText === undefined &&
-    Array.isArray(ctx.appointments) &&
-    ctx.appointments.length > 0
-  ) {
-    noteText = ctx.appointments[ctx.appointments.length - 1].note;
-  }
+  const noteText: string | undefined =
+    Array.isArray(ctx.appointments) && ctx.appointments.length > 0
+      ? ctx.appointments[ctx.appointments.length - 1].note
+      : ctx.manage.note;
   expect(
     noteText,
     "Expected note on ctx.manage or the latest arranged appointment",
