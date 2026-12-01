@@ -180,6 +180,9 @@ When("I find a number of valid cases", async ({ ctx }) => {
 When("I mock the completion of an expired checkin", async ({ ctx }) => {
   const expiredCrn = ctx.checkIns.expiredCrn;
   const token = await getClientToken();
+  if (!expiredCrn) {
+    throw new Error("No valid case with a missed check-in was found.");
+  }
   const practitioner = await getProbationPractitioner(expiredCrn, token);
   await createEsupervisionCheckin(
     practitioner,
@@ -284,10 +287,13 @@ Then("Checkins should be setup", async ({ ctx }) => {
   } else {
     const setup = ctx.checkIns.setup;
     const changes = ctx.checkIns.changes;
+    if (!setup) {
+      throw new Error("Check-in setup is missing.");
+    }
     details = {
-      date: changes.date ?? setup.date,
-      frequency: changes.frequency ?? setup.frequency,
-      preference: changes.preference ?? setup.preference,
+      date: changes?.date ?? setup.date,
+      frequency: changes?.frequency ?? setup.frequency,
+      preference: changes?.preference ?? setup.preference,
     };
   }
   //Overview Page - Verify Online check ins section is displayed. Verify Contact Preference

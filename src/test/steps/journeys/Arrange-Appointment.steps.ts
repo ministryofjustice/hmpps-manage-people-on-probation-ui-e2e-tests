@@ -453,6 +453,9 @@ Then(
   async ({ ctx }, nDeliusOutcomeType: string) => {
     const page = ctx.base.page;
     await loginToDelius(page);
+    if (!ctx.contact.contactId) {
+      throw new Error("Contact ID is missing; visit the Manage page first.");
+    }
     const url = deliusDeepLinkUrl(ctx.case.crn, ctx.contact.contactId);
 
     await page.goto(url);
