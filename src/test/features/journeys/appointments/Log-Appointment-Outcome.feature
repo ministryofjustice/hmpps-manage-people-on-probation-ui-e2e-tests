@@ -201,3 +201,39 @@ Feature: Log appointment outcome
     When I navigate to the appointments page
     Then The appointment does not exist
     And I can see the contact on nDelius with "Acceptable Absence - Court/Legal"
+
+  @pastappointment @logoutcome @full
+  Scenario Outline: Add note on manage after acceptable absence outcome - <acceptableAbsenceReason>
+    Given Context has been created for "appointments" test
+    And A new offender has been created or existing made available
+    And I am logged in
+    When I navigate to the appointments page
+    And I click to arrange an appointment
+    And I complete the type attendance page with type "Planned office visit (NS)" and default attendee
+    And I complete the location and datetime page with date in the "PAST" at "Wrexham Team Office"
+    Then I am on the what was the outcome of this appointment? page
+    When I select the option "Acceptable absence" and continue
+    And I select the option "<acceptableAbsenceReason>" and continue
+    Then I complete the add a note page
+    And I complete the next appointment page
+    Then I am on the check your answers page
+    And I confirm the appointment outcome
+    Then I am on the confirmation page
+    When I navigate to the appointments page
+    And I access the created appointment
+    Then I can see the Manage page
+    And I note the current number of notes
+    When I navigate to the add a note page
+    And I complete the add note page with note "post-outcome note" and sensitivity "No"
+    Then I can see the new note on the appointment
+
+    Examples:
+      | acceptableAbsenceReason           |
+      | Court / legal                     |
+      | Employment                        |
+      | Family / childcare                |
+      | Holiday                           |
+      | Medical                           |
+      | Religious                         |
+      | RIC (remanded in custody)         |
+      | Professional judgement decision   |

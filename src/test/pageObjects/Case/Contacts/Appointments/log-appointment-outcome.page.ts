@@ -43,9 +43,9 @@ export class AcceptableAbsencePage extends ContactPage {
     super(page, /absence acceptable/i, crn, uuid);
   }
 
-  async completePage() {
+  async completePage(reason: string = "Court / legal") {
     const radioButton = this.page.getByRole("radio", {
-      name: "Court / legal",
+      name: reason,
       exact: true,
     });
     await expect(radioButton).toBeVisible();
