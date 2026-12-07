@@ -102,6 +102,15 @@ When(
   "I complete the type attendance page with type {string} and default attendee",
   async ({ ctx }, type: string) => {
     const page = ctx.base.page;
+    const sentenceQuestion = page.getByRole("heading", {
+      name: "What is this appointment for?",
+    });
+    if (
+      (await sentenceQuestion.isVisible()) &&
+      (await page.getByRole("radio").count()) === 0
+    ) {
+      await page.getByRole("button", { name: "Continue" }).click();
+    }
     const typeAttendancePage = new TypeAttendancePage(page);
     await typeAttendancePage.assertOnPage();
     await typeAttendancePage.completePage(type);

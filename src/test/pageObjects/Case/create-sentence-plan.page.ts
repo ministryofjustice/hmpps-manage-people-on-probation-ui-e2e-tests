@@ -26,7 +26,7 @@ export default class CreateSentencePlanPage extends CasePage {
     await expect(crnInput).toBeEnabled();
 
     await crnInput.fill(crn);
-    await this.page.getByRole("button", { name: "Create session" }).click();
+    await this.page.getByRole("button", { name: "Create session" }).first().click();
     await this.page.getByRole("button", { name: "Generate link" }).click();
 
     await this.page.locator("#confirm_privacy").check();

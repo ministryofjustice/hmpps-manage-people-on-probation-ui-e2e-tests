@@ -13,7 +13,7 @@ Then(
 );
 
 Then(
-  "radio filter PAST_THREE_MONTHS is selected by default on record an outcome page",
+  "radio filter PAST_TWO_YEARS is selected by default on record an outcome page",
   async ({ ctx }) => {
     const recordAnOutcomePage = new RecordAnOutcomePage(ctx.base.page);
     await recordAnOutcomePage.assertDefaultRadioSelection();

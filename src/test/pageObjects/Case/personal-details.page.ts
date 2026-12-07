@@ -65,10 +65,12 @@ export default class PersonalDetailsPage extends CasePage {
   }
 
   async getAddressDetails(): Promise<AddressDetails> {
-    const address = await this.getQA("mainAddressValue").textContent();
-    if (address?.trim() === "No main address") {
+    const value = this.getQA("mainAddressValue");
+    const block = (await value.locator("dd").count()) ? value.locator("dd").first() : value;
+    const address = (await block.innerText()).replace(/\n/g, "");
+    if (address === "No main address") {
       return {
-        address: address.trim(),
+        address,
         type: "",
         startDate: "",
         note: "No notes",
@@ -84,7 +86,7 @@ export default class PersonalDetailsPage extends CasePage {
       ).textContent();
     }
     return {
-      address: address ? address.trim().split("\n")[0] : undefined,
+      address,
       type: type ? type.trim() : undefined,
       startDate: start ? start.trim() : undefined,
       note: note ? note.trim().split("\n")[0] : undefined,
