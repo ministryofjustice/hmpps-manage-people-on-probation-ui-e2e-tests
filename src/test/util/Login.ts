@@ -10,9 +10,9 @@ export const login = async (page: Page) => {
   await page.click("#submit");
   await expect(page).toHaveTitle(/HMPPS Digital Services - Home/);
   await expect(
-   (page.getByRole("link", {
+    page.getByRole("link", {
       name: /Manage people on probation/i,
-    }))
+    }),
   ).toBeVisible({ timeout: 15000 });
 };
 
