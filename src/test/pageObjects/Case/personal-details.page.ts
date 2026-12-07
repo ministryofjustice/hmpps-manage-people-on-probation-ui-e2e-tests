@@ -66,7 +66,9 @@ export default class PersonalDetailsPage extends CasePage {
 
   async getAddressDetails(): Promise<AddressDetails> {
     const value = this.getQA("mainAddressValue");
-    const block = (await value.locator("dd").count()) ? value.locator("dd").first() : value;
+    const block = (await value.locator("dd").count())
+      ? value.locator("dd").first()
+      : value;
     const address = (await block.innerText()).replace(/\n/g, "");
     if (address === "No main address") {
       return {
