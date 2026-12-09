@@ -2,7 +2,7 @@ import { expect, Page } from "@playwright/test";
 import HomePage from "../pageObjects/home.page";
 
 export const login = async (page: Page) => {
-  await page.goto(process.env.MANAGE_PEOPLE_ON_PROBATION_SIGN_IN_URL!);
+  await page.goto(process.env.MANAGE_PEOPLE_ON_PROBATION_URL!);
   await expect(page).toHaveTitle(/HMPPS Digital Services - Sign in/);
   await page.locator("#sign-in-other").click();
   await page.locator("#username").waitFor();
@@ -10,9 +10,10 @@ export const login = async (page: Page) => {
   await page.fill("#password", process.env.DELIUS_PASSWORD!);
 
   await page.click("#submit");
-  await expect(page).toHaveTitle(/HMPPS Digital Services - Home/);
+  await expect(page).toHaveTitle(/Manage people on probation/);
   await expect(
-    page.getByRole("link", {
+    page.getByRole("heading", {
+      level: 1,
       name: /Manage people on probation/i,
     }),
   ).toBeVisible({ timeout: 15000 });
