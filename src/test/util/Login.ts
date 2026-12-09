@@ -4,6 +4,8 @@ import HomePage from "../pageObjects/home.page";
 export const login = async (page: Page) => {
   await page.goto(process.env.MANAGE_PEOPLE_ON_PROBATION_SIGN_IN_URL!);
   await expect(page).toHaveTitle(/HMPPS Digital Services - Sign in/);
+  await page.locator("#sign-in-other").click();
+  await page.locator("#username").waitFor();
   await page.fill("#username", process.env.DELIUS_USERNAME!);
   await page.fill("#password", process.env.DELIUS_PASSWORD!);
 

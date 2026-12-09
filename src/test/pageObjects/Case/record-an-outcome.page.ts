@@ -17,16 +17,16 @@ export default class RecordAnOutcomePage extends CasePage {
 
   async assertDefaultRadioSelection() {
     const radioButton = this.page.locator(
-      'input[type="radio"][value="PAST_THREE_MONTHS"]',
+      'input[type="radio"][value="PAST_TWO_YEARS"]',
     );
     await radioButton.isVisible();
     await expect(radioButton).toBeChecked();
   }
 
   async selectOlderThanMonthsRadio(months: number) {
-    if (months === 3) {
+    if (months === 24) {
       await this.page
-        .locator('input[type="radio"][value="OLDER_THAN_THREE_MONTHS"]')
+        .locator('input[type="radio"][value="OLDER_THAN_TWO_YEARS"]')
         .click();
     } else {
       throw new Error(
@@ -43,7 +43,7 @@ export default class RecordAnOutcomePage extends CasePage {
     const labels = await this.page
       .locator(".govuk-radios__item label")
       .allInnerTexts();
-    // The first few labels are filter options (Past 3 months, Older than 3 months, All)
+    // The first few labels are filter options (Past 2 years, Older than 2 years, All)
     // We need to skip them and look at the actual results.
     const results = labels.filter((text) => text.includes("\n"));
 

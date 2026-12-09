@@ -5,6 +5,8 @@ export const loginAndGetCookies = async (page: Page) => {
   await page.goto(baseUrl);
   if ((await page.title()) !== "Manage people on probation") {
     await expect(page).toHaveTitle(/HMPPS Digital Services - Sign in/);
+    await page.locator("#sign-in-other").click();
+    await page.locator("#username").waitFor();
 
     const username = process.env.DELIUS_USERNAME;
     const password = process.env.DELIUS_PASSWORD;

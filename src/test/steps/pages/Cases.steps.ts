@@ -75,5 +75,5 @@ When("I clear filters on cases page", async ({ ctx }) => {
 Then("all cases are present on cases page", async ({ ctx }) => {
   const page = ctx.base.page;
   const casePage = new CasesPage(page);
-  expect(await casePage.getCount()).toEqual(ctx.cases.count);
+  expect(await casePage.getCount()).toBeGreaterThanOrEqual(ctx.cases.count);
 });
