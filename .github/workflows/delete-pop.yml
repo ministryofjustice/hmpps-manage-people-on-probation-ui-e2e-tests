@@ -32,6 +32,8 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      - run: npm install -g npm@$(node -p "require('./package.json').engines.npm")
+
       - name: Clean npm cache
         run: npm cache clean --force
 
