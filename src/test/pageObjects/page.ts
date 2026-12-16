@@ -10,7 +10,7 @@ export default class MPopPage {
   }
 
   async assertOnPage(): Promise<string | void> {
-    await this.page.waitForLoadState("networkidle");
+    await this.page.waitForLoadState("load");
     const onPage = await this.checkOnPage();
     try {
       expect(onPage).toBeTruthy();

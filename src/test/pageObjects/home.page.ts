@@ -20,6 +20,13 @@ export default class HomePage extends MPopPage {
   }
 
   async viewUpcoming() {
+    const showSection = this.getQA("homepage-appointments").getByRole(
+      "button",
+      { name: /Show this section/ },
+    );
+    if (await showSection.isVisible()) {
+      await showSection.click();
+    }
     await this.getQA("homepage-appointments")
       .getByRole("link", { name: "View all upcoming appointments" })
       .click();

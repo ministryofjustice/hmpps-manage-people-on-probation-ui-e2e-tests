@@ -115,18 +115,40 @@ export default class AppointmentsPage extends CasePage {
       appointment.dateTime.startTime,
       appointment.dateTime.endTime,
     );
-
     const row = this.getClass("govuk-table__row")
-      .filter({ hasText: new RegExp(" " + date) })
-      .filter({ hasText: new RegExp(" " + time) })
+      .filter({ hasText: date })
+      .filter({ hasText: time })
       .filter({ hasText: appointment.appointmentType });
+    const open = async () => {
+      const manage = row.getByRole("link", { name: "Manage" }).first();
+      if (!(await manage.isVisible())) {
+        return false;
+      }
+      await manage.click();
+      return true;
+    };
 
-    try {
-      await row.getByRole("link", { name: "Manage" }).click();
-    } catch {
-      await row.getByRole("link", { name: "Manage" }).first().click();
-      console.warn("Multiple matches found, clicked first");
+    if (await open()) {
+      return;
     }
+    if (await this.getLink("View all upcoming appointments").isVisible()) {
+      await this.viewUpcomingAppointments();
+      // Default sort is date ascending, so a later appointment is not on page 1.
+      await this.page.getByRole("button", { name: "Date" }).click();
+      const seen = new Set<string>();
+      while (!seen.has(this.page.url())) {
+        seen.add(this.page.url());
+        if (await open()) {
+          return;
+        }
+        const next = this.getNavigation("Next");
+        if (!(await next.isVisible())) {
+          break;
+        }
+        await next.click();
+      }
+    }
+    throw new Error(`Appointment on ${date} at ${time} was not in the list`);
   }
 
   async waitForAppointmentInPastAppointments(
