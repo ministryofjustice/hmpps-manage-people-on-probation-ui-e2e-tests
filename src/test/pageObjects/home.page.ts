@@ -14,9 +14,15 @@ export default class HomePage extends MPopPage {
   }
 
   async logMoreOutcomes() {
-    await this.getQA("homepage-outcomes")
-      .getByRole("link", { name: "Log more outcomes" })
-      .click();
+    const section = this.getQA("homepage-outcomes");
+    await expect(section).toBeVisible();
+    const showSection = section.getByRole("button", {
+      name: /Show this section/,
+    });
+    if (await showSection.isVisible()) {
+      await showSection.click();
+    }
+    await section.getByRole("link", { name: "Log more outcomes" }).click();
   }
 
   async viewUpcoming() {
