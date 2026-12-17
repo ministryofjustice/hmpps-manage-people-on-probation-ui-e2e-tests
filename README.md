@@ -1,8 +1,14 @@
 # Manage Person on Probation UI tests
 ### Install npm dependencies and playwright
+Use the Node version in `.nvmrc`. That release ships with npm 11, and this project requires npm 12, so upgrade npm before installing dependencies.
+
 ```shell
-npm install 
+nvm install
+nvm use
+npm install -g npm@^12
+npm install
 npx playwright install
+```
 
 ### Running end-to-end tests
 ### Create Env file

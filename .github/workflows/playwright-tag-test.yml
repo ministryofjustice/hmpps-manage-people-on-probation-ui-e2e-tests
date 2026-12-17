@@ -26,6 +26,9 @@ jobs:
         with:
           node-version: lts/*
 
+      - name: Install npm version from package.json
+        run: npm install -g npm@"$(node -p "require('./package.json').engines.npm")"
+
       - name: Clean npm cache
         run: npm cache clean --force
 
