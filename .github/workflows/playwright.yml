@@ -14,6 +14,8 @@ jobs:
     - uses: actions/setup-node@v7
       with:
         node-version-file: .nvmrc
+    - name: Install npm version from package.json
+      run: npm install -g npm@"$(node -p "require('./package.json').engines.npm")"
     - name: Clean npm cache
       run: npm cache clean --force
     - name: Install dependencies
