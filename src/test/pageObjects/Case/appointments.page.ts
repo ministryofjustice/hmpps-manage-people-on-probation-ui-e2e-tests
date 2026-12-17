@@ -10,6 +10,10 @@ import UpcomingAppointmentsPage from "../upcoming.page";
 dotenv.config({ path: ".env" });
 const MPOP_URL = process.env.MANAGE_PEOPLE_ON_PROBATION_URL;
 
+// "1 January" is a substring of "11 January", and "6:10am" is a substring of "16:10am".
+const wholeText = (value: string) =>
+  new RegExp(`\\b${value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`);
+
 export default class AppointmentsPage extends CasePage {
   constructor(page: Page, crn?: string) {
     super(page, "Appointments", crn);
@@ -116,8 +120,8 @@ export default class AppointmentsPage extends CasePage {
       appointment.dateTime.endTime,
     );
     const row = this.getClass("govuk-table__row")
-      .filter({ hasText: date })
-      .filter({ hasText: time })
+      .filter({ hasText: wholeText(date) })
+      .filter({ hasText: wholeText(time) })
       .filter({ hasText: appointment.appointmentType });
     const open = async () => {
       const manage = row.getByRole("link", { name: "Manage" }).first();
@@ -172,8 +176,8 @@ export default class AppointmentsPage extends CasePage {
 
       const row = section
         .locator(".govuk-table__row")
-        .filter({ hasText: new RegExp(` ${date}`) })
-        .filter({ hasText: new RegExp(` ${time}`) })
+        .filter({ hasText: wholeText(date) })
+        .filter({ hasText: wholeText(time) })
         .filter({ hasText: appointment.appointmentType || appointment.type });
 
       if (await row.getByRole("link", { name: "Manage" }).first().isVisible()) {
