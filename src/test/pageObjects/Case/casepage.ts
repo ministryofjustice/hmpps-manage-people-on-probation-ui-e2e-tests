@@ -43,7 +43,7 @@ export default class CasePage extends MPopPage {
   }
 
   async assertOnPage(allowRestricted: boolean = true): Promise<string | void> {
-    await this.page.waitForLoadState("networkidle");
+    await this.page.waitForLoadState("load");
     const onPage = await this.checkOnPage();
     if (!onPage && allowRestricted) {
       const restricted = await this.isRestricted();

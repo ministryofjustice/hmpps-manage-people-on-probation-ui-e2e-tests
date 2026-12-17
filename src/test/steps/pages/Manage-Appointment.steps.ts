@@ -136,9 +136,14 @@ Then("I can see the new note on the appointment", async ({ ctx }) => {
     "Expected note on ctx.manage or the latest arranged appointment",
   ).toBeDefined();
 
-  await expect((await managePage.getAppointmentNotes()).first()).toContainText(
-    noteText!.substring(0, 100), //just check the start of the note as it can be truncated on the UI
-  );
+  // Other tests leave notes on the shared appointment this scenario opens,
+  // so the new note is not always the first one. Long notes are truncated.
+  const excerpt = noteText!.substring(0, 100);
+  await expect(
+    (await managePage.getAppointmentNotes())
+      .filter({ hasText: excerpt })
+      .first(),
+  ).toBeVisible();
 });
 
 When(
