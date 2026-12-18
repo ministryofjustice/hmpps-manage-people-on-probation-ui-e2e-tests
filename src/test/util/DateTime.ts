@@ -111,20 +111,13 @@ export const stringToDate = (datetimeString: string): DateTime => {
 
 export const futureTimes = [tomorrow, nextWeek];
 
-// export const to12Hour = (time: string) => {
-//   const hour = Number(time.substring(0, 2));
-//   if (hour < 12) {
-//     return hour + time.substring(2) + "am";
-//   } else {
-//     return (hour === 12 ? 12 : hour - 12) + time.substring(2) + "pm";
-//   }
-// };
-
+// Appointments render an exact hour without minutes: "03:00" is "3am", "13:00" is "1pm".
 export const to12Hour = (time: string) => {
   const hour = Number(time.substring(0, 2));
-  const rest = time.substring(2); // e.g. ":21"
+  const minutes = time.substring(3, 5);
   const period = hour < 12 ? "am" : "pm";
   const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+  const rest = minutes === "00" ? "" : `:${minutes}`;
   return hour12 + rest + period;
 };
 
