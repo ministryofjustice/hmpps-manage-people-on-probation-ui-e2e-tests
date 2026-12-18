@@ -9,6 +9,9 @@ export const login = async (page: Page) => {
   let retries = 2;
   while (true) {
     await page.goto(process.env.MANAGE_PEOPLE_ON_PROBATION_URL!);
+    if (/Manage people on probation/.test(await page.title())) {
+      break;
+    }
     await expect(page).toHaveTitle(/HMPPS Digital Services - Sign in/);
     await page.locator("#sign-in-other").click();
     await page.locator("#username").waitFor();
