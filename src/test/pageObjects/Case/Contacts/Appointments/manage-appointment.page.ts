@@ -10,6 +10,16 @@ export enum ManageAction {
   Next = 2,
 }
 
+// The manage page writes an exact hour as "2pm" and any other time as "2:30pm".
+const clockTo24Hour = (time: string) => {
+  const value = time.trim().toUpperCase();
+  for (const format of ["h:mma", "ha"]) {
+    const parsed = DateTime.fromFormat(value, format);
+    if (parsed.isValid) return parsed.toFormat("HH:mm");
+  }
+  throw new Error(`Unexpected time: ${time}`);
+};
+
 export class ManageAppointmentsPage extends ContactPage {
   constructor(page: Page, crn?: string, uuid?: string) {
     super(page, "Manage", crn, uuid);
@@ -81,12 +91,8 @@ export class ManageAppointmentsPage extends ContactPage {
 
     const dateTime: MpopDateTime = {
       date: DateTime.fromFormat(datePart, "d MMMM yyyy").toFormat("d/M/yyyy"),
-      startTime: DateTime.fromFormat(startPart.toUpperCase(), "h:mma").toFormat(
-        "HH:mm",
-      ),
-      endTime: DateTime.fromFormat(endPart.toUpperCase(), "h:mma").toFormat(
-        "HH:mm",
-      ),
+      startTime: clockTo24Hour(startPart),
+      endTime: clockTo24Hour(endPart),
     };
 
     return dateTime;

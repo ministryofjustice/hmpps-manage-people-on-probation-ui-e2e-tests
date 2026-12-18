@@ -21,7 +21,23 @@ export const caseNavigation = async (
   } else {
     await navigateToCase(page, crn);
   }
+  await reloadIfServiceError(page, crn);
   await overviewPage.useSubNavigation(target);
+};
+
+const reloadIfServiceError = async (page: Page, crn: string) => {
+  const error = page.getByRole("heading", {
+    name: "Sorry, there is a problem with the service",
+  });
+  let retries = 2;
+  while (retries > 0 && (await error.isVisible())) {
+    retries -= 1;
+    await page.reload();
+    await page.waitForLoadState("domcontentloaded");
+  }
+  if (await error.isVisible()) {
+    throw new Error(`Case ${crn} returned a service error`);
+  }
 };
 
 export const navigateToCase = async (page: Page, crn: string) => {

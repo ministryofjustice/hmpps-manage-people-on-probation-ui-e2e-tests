@@ -19,6 +19,7 @@ import NextAppointmentPage, {
 } from "../../pageObjects/Case/Contacts/Appointments/next-appointment.page";
 import CheckYourAnswersPage from "../../pageObjects/Case/Contacts/Appointments/logoutcome-CYA.page";
 import { ManageAppointmentsPage } from "../../pageObjects/Case/Contacts/Appointments/manage-appointment.page";
+import HomePage from "../../pageObjects/home.page";
 import { MpopArrangeAppointment } from "../../util/ArrangeAppointment";
 
 const { Given, When, Then } = createBdd(testContext);
@@ -309,10 +310,11 @@ Then(
 );
 
 Then("I navigate to the log more outcomes page", async ({ ctx }) => {
-  const page = ctx.base.page;
-  await page.getByRole("link", { name: "Log more outcomes" }).click();
+  const home = new HomePage(ctx.base.page);
+  await home.assertOnPage();
+  await home.logMoreOutcomes();
 
-  const outcomesPage = new LogOutcomesPage(page);
+  const outcomesPage = new LogOutcomesPage(ctx.base.page);
   await outcomesPage.assertOnPage();
 });
 
@@ -325,7 +327,10 @@ When(
     const rows = page.locator("table tbody tr");
 
     for (let i = 0; i < (await rows.count()); i++) {
-      const manage = rows.nth(i).getByRole("link", { name: "Manage" });
+      const manage = rows.nth(i).getByRole("link", {
+        name: "Manage",
+        exact: true,
+      });
 
       if ((await manage.count()) === 0) continue;
 
