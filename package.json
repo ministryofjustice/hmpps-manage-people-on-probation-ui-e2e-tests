@@ -34,7 +34,7 @@
     "@eslint/js": "^10.0.1",
     "@faker-js/faker": "^10.6.0",
     "@gatling.io/cli": "^3.16.101",
-    "@ministryofjustice/hmpps-npm-script-allowlist": "0.1.0",
+    "@ministryofjustice/hmpps-npm-script-allowlist": "0.2.0",
     "@ministryofjustice/hmpps-probation-integration-e2e-tests": "1.334.0",
     "@playwright/test": "1.65.1",
     "@types/luxon": "^3.7.6",
